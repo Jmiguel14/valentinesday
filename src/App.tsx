@@ -1,12 +1,36 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import './App.css'
 
 function App() {
   const [showQuestion, setShowQuestion] = useState(true)
-  const [noButtonPosition, setNoButtonPosition] = useState({ x: 0, y: 0 })
   const [isPlaying, setIsPlaying] = useState(false)
   const audioRef = useRef<HTMLAudioElement>(null)
   const noButtonRef = useRef<HTMLDivElement>(null)
+
+  // Calculate initial position for No button
+  const getInitialNoButtonPosition = () => {
+    const padding = 20
+    const buttonWidth = 120 // approximate button width
+    const buttonHeight = 50 // approximate button height
+    
+    const centerX = window.innerWidth / 2
+    const centerY = window.innerHeight / 2
+    
+    // Position to the right of center, but within safe bounds
+    let initialX = centerX + 150
+    let initialY = centerY - 25
+    
+    // Ensure it's within viewport
+    const maxX = window.innerWidth - buttonWidth - padding
+    const maxY = window.innerHeight - buttonHeight - padding
+    
+    initialX = Math.min(Math.max(padding, initialX), maxX)
+    initialY = Math.min(Math.max(padding, initialY), maxY)
+    
+    return { x: initialX, y: initialY }
+  }
+
+  const [noButtonPosition, setNoButtonPosition] = useState(getInitialNoButtonPosition)
 
   const handleYesClick = () => {
     setShowQuestion(false)
@@ -16,7 +40,7 @@ function App() {
     }
   }
 
-  const handleNoHover = (e: React.MouseEvent) => {
+  const handleNoHover = () => {
     const button = noButtonRef.current
     if (!button) return
 
@@ -44,31 +68,6 @@ function App() {
       setIsPlaying(!isPlaying)
     }
   }
-
-  useEffect(() => {
-    if (noButtonRef.current) {
-      // Calculate safe initial position
-      const padding = 20
-      const buttonWidth = 120 // approximate button width
-      const buttonHeight = 50 // approximate button height
-      
-      const centerX = window.innerWidth / 2
-      const centerY = window.innerHeight / 2
-      
-      // Position to the right of center, but within safe bounds
-      let initialX = centerX + 150
-      let initialY = centerY - 25
-      
-      // Ensure it's within viewport
-      const maxX = window.innerWidth - buttonWidth - padding
-      const maxY = window.innerHeight - buttonHeight - padding
-      
-      initialX = Math.min(Math.max(padding, initialX), maxX)
-      initialY = Math.min(Math.max(padding, initialY), maxY)
-      
-      setNoButtonPosition({ x: initialX, y: initialY })
-    }
-  }, [])
 
   return (
     <div className="app">
